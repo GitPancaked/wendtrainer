@@ -1,0 +1,18 @@
+# Local development environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Reference material used during development
+example_code/
+example_images/
+
+# Browser and test artifacts
+*.log
+*.png
+geckodriver.log
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/

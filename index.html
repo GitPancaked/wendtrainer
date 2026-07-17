@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A browser-only Wend-style word path trainer.">
+  <title>Wend Trainer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">W</span><span>Wend Trainer</span></div>
+    <div class="top-actions">
+      <div class="timer" aria-label="Elapsed time"><span class="clock" aria-hidden="true"></span><span id="timer">0:00</span></div>
+      <button class="text-button" id="new-game">New game</button>
+      <button class="icon-button" id="settings-button" aria-label="Settings" aria-expanded="false">⚙</button>
+    </div>
+  </header>
+
+  <aside class="settings" id="settings" hidden>
+    <div>
+      <label for="difficulty">Difficulty</label>
+      <output id="difficulty-label">Standard</output>
+    </div>
+    <input id="difficulty" type="range" min="1" max="3" value="2" step="1">
+    <div class="range-labels"><span>Easy · 5×5</span><span>Standard · 6×6</span><span>Hard · 7×7</span></div>
+    <p id="puzzle-profile" class="profile-copy">5 words · mostly familiar vocabulary</p>
+    <label class="toggle"><input id="show-arrows" type="checkbox" checked> Show direction arrows on solved words</label>
+  </aside>
+
+  <main>
+    <section class="game" aria-label="Wend word puzzle">
+      <div class="board-wrap">
+        <div id="board" class="board" role="grid" aria-label="Letter grid"></div>
+        <svg id="trails" class="trails" viewBox="0 0 600 600" aria-hidden="true"></svg>
+      </div>
+
+      <div class="status-area">
+        <p id="message" class="message" aria-live="polite"></p>
+        <p id="current-word" class="current-word" aria-live="polite"></p>
+      </div>
+
+      <div id="word-list" class="word-list" aria-label="Words to find"></div>
+
+      <div class="controls">
+        <button id="undo" disabled>Undo</button>
+        <button id="hint">Hint</button>
+      </div>
+
+      <details class="instructions">
+        <summary>How to play</summary>
+        <ul>
+          <li>Find every hidden word. The blank rows show their lengths.</li>
+          <li>Drag through neighboring tiles, or click them one at a time. Move only up, down, left, or right.</li>
+          <li>Use every letter tile exactly once. Words can run in any direction.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="complete-dialog">
+    <div class="celebration">✓</div>
+    <h2>Nicely wended!</h2>
+    <p>You found all five words in <strong id="final-time"></strong>.</p>
+    <div class="dialog-actions">
+      <button id="close-dialog" class="secondary">View board</button>
+      <button id="play-again">Play again</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
