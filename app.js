@@ -16,51 +16,59 @@ const BLOCK_MASKS = {
   5: [
     [[1,1],[1,2],[2,1],[2,2]],
     [[1,2],[2,2],[3,2],[3,3]],
-    [[1,1],[2,1],[3,1],[3,2]]
+    [[1,1],[2,1],[3,1],[3,2]],
+    [[0,2],[1,2],[3,2],[4,2]],
+    [[1,0],[1,1],[3,3],[3,4]],
+    [[0,1],[1,1],[3,3],[4,3]]
   ],
   6: [
     [[1,1],[1,2],[1,3],[1,4],[4,1],[4,2],[4,3],[4,4]],
     [[1,2],[1,3],[2,2],[2,3],[3,2],[3,3],[4,2],[4,3]],
-    [[1,1],[1,2],[2,2],[2,3],[3,2],[3,3],[4,3],[4,4]]
+    [[1,1],[1,2],[2,2],[2,3],[3,2],[3,3],[4,3],[4,4]],
+    [[1,1],[1,4],[2,2],[2,3],[3,2],[3,3],[4,1],[4,4]]
   ],
   7: [
     [[1,1],[1,2],[1,3],[2,3],[3,3],[3,4],[3,5],[4,5],[5,4],[5,5]],
-    [[1,2],[1,3],[2,2],[2,3],[3,3],[3,4],[4,3],[4,4],[5,3],[5,4]]
+    [[1,2],[1,3],[2,2],[2,3],[3,3],[3,4],[4,3],[4,4],[5,3],[5,4]],
+    [[1,1],[1,2],[2,2],[2,4],[3,2],[3,4],[4,2],[4,4],[5,4],[5,5]]
   ]
 };
 const OPEN_ROUTES = {
   5: [
     [2,1,0,5,10,15,20,21,16,17,22,23,24,19,18,13,14,9,4,3,8],
     [0,5,10,15,20,21,16,11,6,1,2,3,4,9,8,13,14,19,24,23,22],
-    [2,1,0,5,10,15,20,21,22,23,24,19,18,13,12,7,8,3,4,9,14]
+    [2,1,0,5,10,15,20,21,22,23,24,19,18,13,12,7,8,3,4,9,14],
+    [0,1,6,5,10,15,20,21,16,11,12,13,8,3,4,9,14,19,24,23,18],
+    [0,1,2,7,8,3,4,9,14,13,12,17,16,11,10,15,20,21,22,23,24],
+    [0,5,10,15,20,21,22,17,16,11,12,7,2,3,4,9,8,13,14,19,24]
   ],
   6: [
     [0,6,12,18,24,30,31,32,33,34,35,29,23,22,21,20,19,13,14,15,16,17,11,5,4,3,2,1],
     [0,6,12,18,24,30,31,25,19,13,7,1,2,3,4,5,11,10,16,17,23,22,28,29,35,34,33,32],
-    [0,6,12,13,19,18,24,30,31,25,26,32,33,34,35,29,23,22,16,17,11,5,4,10,9,3,2,1]
+    [0,6,12,13,19,18,24,30,31,25,26,32,33,34,35,29,23,22,16,17,11,5,4,10,9,3,2,1],
+    [0,6,12,13,19,18,24,30,31,32,26,27,33,34,35,29,23,22,16,17,11,5,4,3,9,8,2,1]
   ],
   7: [
     [14,7,0,1,2,3,4,11,18,19,12,5,6,13,20,27,34,41,48,47,46,45,38,37,44,43,42,35,36,29,28,21,22,15,16,23,30,31,32],
-    [4,3,2,1,0,7,8,15,14,21,28,35,42,43,36,29,22,23,30,37,44,45,46,47,48,41,40,33,34,27,26,19,18,11,12,5,6,13,20]
+    [4,3,2,1,0,7,8,15,14,21,28,35,42,43,36,29,22,23,30,37,44,45,46,47,48,41,40,33,34,27,26,19,18,11,12,5,6,13,20],
+    [7,0,1,2,3,10,17,24,31,38,37,36,29,22,15,14,21,28,35,42,43,44,45,46,47,48,41,34,33,26,27,20,19,12,11,4,5,6,13]
   ]
 };
 
-// Familiar, concrete words make this a trainer rather than a vocabulary test.
-const WORDS = {
-  4: ["ABLE","ARCH","BEND","BIRD","BLUE","BOLD","CAMP","CLAY","DUSK","ECHO","FARM","FISH","GLOW","HALF","HIVE","JUMP","KIND","LAMP","MINT","NEST","OPEN","PARK","QUIZ","RAIN","SAND","TIDE","VINE","WAVE","YARN","ZEST"],
-  5: ["ADORE","BEACH","BLOOM","BRAVE","CLOUD","DANCE","EARTH","FLAME","GRAPE","HEART","IVORY","JOLLY","KNIFE","LEMON","NORTH","OCEAN","PLANT","QUIET","RIVER","SHINE","TABLE","UNION","VOICE","WATER","YOUTH"],
-  6: ["ANCHOR","BREEZE","BRIGHT","CASTLE","CIRCLE","DRAGON","FOREST","GARDEN","ISLAND","JUNGLE","KITTEN","MARBLE","ORANGE","PLANET","POCKET","ROCKET","SHRIMP","SILVER","STREAM","SUMMER","THRIVE","WINTER","YELLOW"],
-  7: ["AIRPORT","BALLOON","CAPTAIN","CRYSTAL","DOLPHIN","FEATHER","FREEDOM","HARVEST","JOURNEY","KINGDOM","LANTERN","MORNING","PENGUIN","RAINBOW","SAILING","THUNDER","VILLAGE","WHISPER"],
-  8: ["ALPHABET","BASEBALL","ELEPHANT","FOOTBALL","HOSPITAL","MOUNTAIN","NOTEBOOK","PAINTING","QUESTION","SANDWICH","SCISSORS","SEAHORSE","SUNLIGHT","TREASURE","UMBRELLA","VACATION","WORKSHOP"]
-};
+// A reference-inspired 7x7 mosaic. Unlike OPEN_ROUTES, these answers are
+// independent paths, which allows separated blockers and several narrow gates.
+const MOSAIC_LAYOUTS = [{
+  paths: [
+    [[4,1],[4,0],[3,0],[2,0],[2,1],[3,1],[3,2]],
+    [[6,0],[6,1],[5,1],[5,2],[6,2],[6,3],[5,3],[4,3]],
+    [[6,6],[5,6],[4,6],[3,6],[2,6],[2,5],[1,5],[0,5],[0,6]],
+    [[2,3],[1,3],[1,4],[0,4],[0,3],[0,2],[1,2],[1,1],[1,0],[0,0]],
+    [[6,4],[5,4],[5,5],[4,5],[3,5],[3,4]]
+  ]
+}];
 
-const ADVANCED_WORDS = {
-  4: ["AMOK","BANE","BLOC","CUSP","DOUR","ECRU","FIEF","GIBE","HEWN","JADE","KITH","LILT","MYRR","ONYX","PITH","RUNE","TOME","VIED","WISP"],
-  5: ["ABATE","BILGE","CHAFE","DROLL","EPOCH","FJORD","GUILE","HOVEL","INEPT","JAUNT","KNELL","LUCID","MIRTH","NADIR","OPINE","QUELL","RIVET","STOIC","TACIT","VIGOR","WREAK"],
-  6: ["ACUMEN","BROGUE","CIPHER","DEARTH","EFFIGY","FALLOW","GAMBIT","HUBRIS","IMPISH","JOVIAL","KISMET","LIMPID","MOTLEY","NIMBLE","ORNATE","QUAINT","RANCOR","SPHINX","TURGID"],
-  7: ["ABSOLVE","AUSTERE","BREVITY","BUCOLIC","CANDOUR","CAUSTIC","DEVIOUS","ENDEMIC","ERUDITE","FERVENT","FURTIVE","HAPLESS","HEINOUS","IMPASSE","KINDRED","LACONIC","NOXIOUS","OBLIQUE","PAUCITY","PENSIVE","RAPTURE","SALIENT","TUMULTS","VERDANT"],
-  8: ["ABERRANT","ALACRITY","AMICABLE","AUDACITY","BRAZENLY","CEREBRAL","DEBONAIR","DOGMATIC","ELOQUENT","EPHEMERA","FALLIBLE","GOSSAMER","IMPUDENT","INSOLENT","MAVERICK","NEOPHYTE","NOCTURNE","OBDURATE","PLACIDLY","QUAGMIRE","RHAPSODY","SOLITUDE","SUCCINCT","TACITURN","TENACITY","VENERATE","VISCERAL"]
-};
+const WORDS = window.WEND_VOCABULARY.common;
+const ADVANCED_WORDS = window.WEND_VOCABULARY.advanced;
 
 const boardEl = document.querySelector("#board");
 const boardWrapEl = document.querySelector(".board-wrap");
@@ -89,10 +97,10 @@ const neighbors = index => {
 const adjacent = (a, b) => neighbors(a).includes(b);
 const cellCenter = i => ({ x: (i % SIZE) * 100 + 50, y: Math.floor(i / SIZE) * 100 + 50 });
 
-function chooseWords() {
+function chooseWords(lengths = LENGTHS) {
   const difficulty = Number(document.querySelector("#difficulty").value);
   const profile = PROFILES[difficulty], used = new Set();
-  return LENGTHS.map(length => {
+  return lengths.map(length => {
     const source = Math.random() < profile.advancedChance ? ADVANCED_WORDS[length] : WORDS[length];
     const word = shuffle(source).find(candidate => !used.has(candidate));
     used.add(word); return word;
@@ -132,7 +140,19 @@ function packWords(words, blocked) {
   return place(0) ? paths : null;
 }
 
-function chooseLayout() {
+function chooseLayout(useMosaic = false) {
+  if (SIZE === 7 && useMosaic) {
+    const source = shuffle(MOSAIC_LAYOUTS)[0];
+    let pathCells = source.paths.map(path => path.map(([r, c]) => [r, c]));
+    const rotations = Math.floor(Math.random() * 4), mirror = Math.random() < .5;
+    pathCells = pathCells.map(path => path.map(([r, c]) => mirror ? [r, SIZE - 1 - c] : [r, c]));
+    for (let turn = 0; turn < rotations; turn++) {
+      pathCells = pathCells.map(path => path.map(([r, c]) => [c, SIZE - 1 - r]));
+    }
+    // Shuffle answer/path order so the ascending lengths do not imply a region.
+    pathCells = shuffle(pathCells);
+    return { paths: pathCells.map(path => path.map(([r, c]) => r * SIZE + c)) };
+  }
   const layoutIndex = Math.floor(Math.random() * BLOCK_MASKS[SIZE].length);
   let cells = BLOCK_MASKS[SIZE][layoutIndex].map(([r, c]) => [r, c]);
   let routeCells = OPEN_ROUTES[SIZE][layoutIndex].map(index => [Math.floor(index / SIZE), index % SIZE]);
@@ -151,13 +171,20 @@ function chooseLayout() {
 
 function generatePuzzle() {
   const candidates = [];
+  // Preserve the original Hard topology as the main experience. Mosaic boards
+  // are a rarer variant selected once per puzzle, not favored during scoring.
+  const useMosaic = SIZE === 7 && Math.random() < .2;
   for (let attempt = 0; attempt < 5; attempt++) {
-    const words = chooseWords(), layout = chooseLayout(), route = layout.route;
-    const paths = []; let offset = 0;
-    LENGTHS.forEach(length => { paths.push(route.slice(offset, offset + length)); offset += length; });
+    const layout = chooseLayout(useMosaic);
+    const lengths = layout.paths ? layout.paths.map(path => path.length) : LENGTHS;
+    const words = chooseWords(lengths), paths = layout.paths || [];
+    if (!layout.paths) {
+      let offset = 0;
+      lengths.forEach(length => { paths.push(layout.route.slice(offset, offset + length)); offset += length; });
+    }
     const letters = Array(SIZE * SIZE).fill(null);
     paths.forEach((path, wi) => path.forEach((cell, li) => letters[cell] = words[wi][li]));
-    candidates.push({ words, paths, letters, score: geometryScore(paths, letters) });
+    candidates.push({ words, paths, letters, lengths, score: geometryScore(paths, letters) });
   }
   if (candidates.length) {
     candidates.sort((a, b) => a.score - b.score);
@@ -188,6 +215,7 @@ function startGame() {
   trailsEl.setAttribute("viewBox", `0 0 ${SIZE * 100} ${SIZE * 100}`);
   document.querySelector("#puzzle-profile").textContent = profile.copy;
   puzzle = generatePuzzle();
+  LENGTHS = puzzle.lengths;
   timerEl.textContent = "0:00"; messageEl.textContent = ""; currentWordEl.textContent = "";
   if (dialog.open) dialog.close();
   render();
@@ -288,6 +316,46 @@ function selectionWordIndex() {
 function trySubmitClick() {
   if (selectionWordIndex() >= 0) submitSelection();
 }
+function pathsForWord(word, available) {
+  const results = [];
+  const limit = 250;
+  function extend(path, position) {
+    if (results.length >= limit) return;
+    if (position === word.length) { results.push([...path]); return; }
+    for (const next of neighbors(path.at(-1))) {
+      if (available.has(next) && !path.includes(next) && puzzle.letters[next] === word[position]) {
+        path.push(next); extend(path, position + 1); path.pop();
+      }
+    }
+  }
+  for (const start of available) {
+    if (puzzle.letters[start] === word[0]) extend([start], 1);
+  }
+  return results;
+}
+function solveRemainingBoard(chosenWordIndex, chosenPath) {
+  const unavailable = new Set(chosenPath);
+  solved.forEach(answer => answer.path.forEach(cell => unavailable.add(cell)));
+  const remaining = puzzle.words
+    .map((word, wordIndex) => ({ word, wordIndex }))
+    .filter(item => item.wordIndex !== chosenWordIndex && !solved.some(answer => answer.wordIndex === item.wordIndex));
+  const open = new Set(puzzle.letters.map((letter, index) => letter && !unavailable.has(index) ? index : -1).filter(index => index >= 0));
+  const candidates = remaining.map(item => ({ ...item, paths: pathsForWord(item.word, open) }));
+  if (candidates.some(item => item.paths.length === 0)) return null;
+  candidates.sort((a, b) => a.paths.length - b.paths.length);
+  function assign(position, used, result) {
+    if (position === candidates.length) return used.size === open.size ? result : null;
+    const item = candidates[position];
+    for (const path of item.paths) {
+      if (path.some(cell => used.has(cell))) continue;
+      const nextUsed = new Set(used); path.forEach(cell => nextUsed.add(cell));
+      const solution = assign(position + 1, nextUsed, { ...result, [item.wordIndex]: path });
+      if (solution) return solution;
+    }
+    return null;
+  }
+  return assign(0, new Set(), {});
+}
 function updateSelection() {
   currentWordEl.textContent = selection.map(i => puzzle.letters[i]).join("");
   [...boardEl.children].forEach((cell, index) => cell.classList.toggle("selected", selection.includes(index)));
@@ -299,7 +367,14 @@ function submitSelection() {
   const candidate = selection.map(i => puzzle.letters[i]).join("");
   const wordIndex = puzzle.words.findIndex((word, i) => !solved.some(s => s.wordIndex === i) && candidate === word);
   if (wordIndex >= 0) {
-    solved.push({ wordIndex, path: [...selection] }); messageEl.textContent = "";
+    const remainingSolution = solveRemainingBoard(wordIndex, selection);
+    if (remainingSolution) {
+      Object.entries(remainingSolution).forEach(([index, path]) => { puzzle.paths[Number(index)] = path; });
+      puzzle.paths[wordIndex] = [...selection];
+      solved.push({ wordIndex, path: [...selection] }); messageEl.textContent = "";
+    } else {
+      messageEl.textContent = `${candidate} is correct, but this path uses a tile needed by another word. Try the other matching letter.`;
+    }
   } else if (selection.length > 1) {
     messageEl.textContent = "Not one of the hidden words";
   }
@@ -377,6 +452,22 @@ document.querySelector("#difficulty").addEventListener("change", startGame);
 document.querySelector("#show-arrows").addEventListener("change", render);
 
 // Read-only snapshot used by the browser regression test.
-window.__wendTestState = () => ({ words: [...puzzle.words], paths: puzzle.paths.map(path => [...path]) });
+window.__wendTestState = () => ({
+  words: [...puzzle.words],
+  paths: puzzle.paths.map(path => [...path]),
+  catalogValid: Object.keys(BLOCK_MASKS).every(sizeKey => {
+    const size = Number(sizeKey), masks = BLOCK_MASKS[size], routes = OPEN_ROUTES[size];
+    return masks.length === routes.length && masks.every((mask, layoutIndex) => {
+      const blocked = new Set(mask.map(([row, col]) => row * size + col));
+      const route = routes[layoutIndex], unique = new Set(route);
+      return route.length === size * size - mask.length && unique.size === route.length &&
+        route.every(cell => cell >= 0 && cell < size * size && !blocked.has(cell)) &&
+        route.slice(1).every((cell, index) => {
+          const previous = route[index];
+          return Math.abs(Math.floor(cell / size) - Math.floor(previous / size)) + Math.abs(cell % size - previous % size) === 1;
+        });
+    });
+  })
+});
 
 startGame();

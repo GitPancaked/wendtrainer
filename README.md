@@ -7,11 +7,12 @@ Everything runs locally in the browser. There are no dependencies, accounts, bui
 ## Features
 
 - Guaranteed-solvable generated puzzles
+- Remaining-board validation when duplicate letters create alternate paths
 - Mouse dragging, individual tile clicking, and touch input
 - Orthogonal movement only: up, down, left, and right
 - Designed block regions that create corridors and constrained routes
 - Easy, Standard, and Hard puzzle profiles
-- Familiar and advanced vocabulary pools
+- More than 2,500 words, from 4 through 10 letters, split into familiar and advanced pools
 - Variable grids, word counts, and answer-length patterns
 - Timer, hints, undo, reset, and completed-path visualization
 - Responsive desktop and mobile layout
@@ -41,7 +42,7 @@ The blank answer rows indicate the required word lengths. Use **Undo** to remove
 | --- | --- | --- | --- |
 | Easy | 5×5 | 4 | Familiar words, connected four-cell block, cleaner routes, stronger hints |
 | Standard | 6×6 | 5 | Mostly familiar words, eight-cell bars and corridors |
-| Hard | 7×7 | 7 | More advanced words, ten-cell polyomino regions, more constrained routes |
+| Hard | 7×7 | 5–7 | More advanced words, corridor or mosaic layouts, and answers up to 10 letters |
 
 ## Puzzle generation
 
@@ -52,7 +53,13 @@ Each difficulty profile chooses a randomized length pattern, then selects matchi
 - every non-hole tile is used by the answers;
 - a fresh, solvable layout can be generated locally without an API.
 
+When duplicate letters create multiple ways to finish a word, the game validates the entire remaining board before accepting the trail. A route is accepted if every unused word can still cover every unused tile; the trainer then adopts that valid arrangement. If the route would strand another answer, the game explains that the spelling is correct but the selected matching tile is needed elsewhere.
+
 Difficulty affects construction, vocabulary, and assistance. Length patterns and transformed layouts vary between new games.
+
+The prevalidated catalog includes slabs, broken dividers, opposing pockets, offset gates, central islands, staircases, and perforated columns. Every mask is stored with a proven route and can be rotated or reflected, providing visual variety without runtime search.
+
+Hard puzzles primarily use corridor layouts. A smaller share use prevalidated independent-path mosaic layouts, distributing block islands across the board to create gates, pockets, and misleading corridors. The paths and mask are transformed together, keeping generation instant while adding occasional topology variety without replacing the original Hard feel.
 
 ## Tests
 
@@ -72,6 +79,7 @@ The test performs an actual mouse click and drags through a generated solution p
 index.html           Page structure
 styles.css           Responsive presentation and trail styling
 app.js               Game state, generation, input, and rendering
+vocabulary.js        Offline familiar and advanced word pools
 tests/test_mouse.py  Firefox mouse interaction regression test
 ```
 
