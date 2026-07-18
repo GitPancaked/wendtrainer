@@ -15,6 +15,8 @@ driver = webdriver.Firefox(options=options)
 try:
     driver.set_window_size(900, 1000)
     driver.get((root / "index.html").as_uri())
+    sleep(1.2)
+    assert driver.find_element(By.ID, "timer").text != "0:00", "timer did not start when the puzzle loaded"
     board = driver.find_element(By.ID, "board")
     cells = board.find_elements(By.CLASS_NAME, "cell")
 

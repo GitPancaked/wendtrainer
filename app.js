@@ -191,6 +191,7 @@ function startGame() {
   timerEl.textContent = "0:00"; messageEl.textContent = ""; currentWordEl.textContent = "";
   if (dialog.open) dialog.close();
   render();
+  startTimer();
 }
 
 function startTimer() {
