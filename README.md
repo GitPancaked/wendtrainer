@@ -30,7 +30,7 @@ Then visit `http://localhost:8000`.
 
 1. Select a letter and drag through adjacent tiles, or click tiles individually.
 2. Move only horizontally or vertically. Diagonal moves are not allowed.
-3. A valid trail is accepted when it spells one of the hidden words in either direction.
+3. A valid trail is accepted only when it spells a hidden word from its first letter to its last.
 4. Find every word and use every non-blocked tile exactly once.
 
 The blank answer rows indicate the required word lengths. Use **Undo** to remove the latest answer and **Hint** to reveal the beginning of an unsolved word.

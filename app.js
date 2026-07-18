@@ -282,7 +282,7 @@ function indexAtPointer(event) {
 }
 function selectionWordIndex() {
   const candidate = selection.map(i => puzzle.letters[i]).join("");
-  return puzzle.words.findIndex((word, i) => !solved.some(s => s.wordIndex === i) && (candidate === word || candidate === [...word].reverse().join("")));
+  return puzzle.words.findIndex((word, i) => !solved.some(s => s.wordIndex === i) && candidate === word);
 }
 function trySubmitClick() {
   if (selectionWordIndex() >= 0) submitSelection();
@@ -296,10 +296,9 @@ function updateSelection() {
 function submitSelection() {
   if (!selection.length) return;
   const candidate = selection.map(i => puzzle.letters[i]).join("");
-  const wordIndex = puzzle.words.findIndex((word, i) => !solved.some(s => s.wordIndex === i) && (candidate === word || candidate === [...word].reverse().join("")));
+  const wordIndex = puzzle.words.findIndex((word, i) => !solved.some(s => s.wordIndex === i) && candidate === word);
   if (wordIndex >= 0) {
-    const path = candidate === puzzle.words[wordIndex] ? [...selection] : [...selection].reverse();
-    solved.push({ wordIndex, path }); messageEl.textContent = "";
+    solved.push({ wordIndex, path: [...selection] }); messageEl.textContent = "";
   } else if (selection.length > 1) {
     messageEl.textContent = "Not one of the hidden words";
   }
@@ -324,17 +323,17 @@ function hint() {
   cell.animate([{ background: "#fff3a5" }, { background: "#fafafa" }], { duration: 1200, iterations: 2 });
 }
 
-function gestureDown(event) {
-  const index = indexAtPointer(event); if (index < 0 || !puzzle.letters[index]) return;
+function gestureDown(event, point = event) {
+  const index = indexAtPointer(point); if (index < 0 || !puzzle.letters[index]) return;
   event.preventDefault();
   dragging = true; pointerMoved = false; pointerStart = index;
   if (!selection.length || !adjacent(selection.at(-1), index)) beginSelection(index);
   else addToSelection(index);
 }
-function gestureMove(event) {
+function gestureMove(event, point = event) {
   if (!dragging) return;
   event.preventDefault();
-  const index = indexAtPointer(event);
+  const index = indexAtPointer(point);
   if (index >= 0 && puzzle.letters[index]) {
     if (index !== pointerStart && !pointerMoved) { pointerMoved = true; selection = [pointerStart]; updateSelection(); }
     if (pointerMoved) addToSelection(index);
@@ -350,10 +349,10 @@ boardWrapEl.addEventListener("mousedown", gestureDown);
 document.addEventListener("mousemove", gestureMove);
 document.addEventListener("mouseup", gestureUp);
 boardWrapEl.addEventListener("touchstart", event => {
-  if (event.touches.length === 1) gestureDown(event.touches[0]);
+  if (event.touches.length === 1) gestureDown(event, event.touches[0]);
 }, { passive: false });
 boardWrapEl.addEventListener("touchmove", event => {
-  if (event.touches.length === 1) gestureMove(event.touches[0]);
+  if (event.touches.length === 1) gestureMove(event, event.touches[0]);
 }, { passive: false });
 boardWrapEl.addEventListener("touchend", gestureUp, { passive: false });
 boardWrapEl.addEventListener("contextmenu", event => event.preventDefault());
