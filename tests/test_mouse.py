@@ -15,6 +15,8 @@ driver = webdriver.Firefox(options=options)
 try:
     driver.set_window_size(900, 1000)
     driver.get((root / "index.html").as_uri())
+    vocabulary_size = driver.execute_script("return Object.values(window.WEND_VOCABULARY.common).flat().length + Object.values(window.WEND_VOCABULARY.advanced).flat().length")
+    assert vocabulary_size > 2500, f"vocabulary asset is unexpectedly small: {vocabulary_size}"
     sleep(1.2)
     assert driver.find_element(By.ID, "timer").text != "0:00", "timer did not start when the puzzle loaded"
     board = driver.find_element(By.ID, "board")
@@ -29,6 +31,7 @@ try:
     # Clear the partial click selection, then drag through a known generated answer.
     driver.find_element(By.ID, "undo").click()
     state = driver.execute_script("return window.__wendTestState()")
+    assert state["catalogValid"], "one or more stored block masks has an invalid route"
     path = state["paths"][0]
     word = state["words"][0]
     cells = board.find_elements(By.CLASS_NAME, "cell")
@@ -74,6 +77,24 @@ try:
     """, touch_path)
     sleep(0.2)
     assert len(driver.find_elements(By.CSS_SELECTOR, ".word-row.solved")) == 2, "touch drag did not solve its answer"
+
+    # Hard mode must be able to produce the independent-path mosaic family.
+    driver.execute_script("""
+      const slider = document.querySelector('#difficulty');
+      slider.value = 3;
+      slider.dispatchEvent(new Event('change', { bubbles: true }));
+    """)
+    saw_mosaic = False
+    for _ in range(50):
+        hard_state = driver.execute_script("return window.__wendTestState()")
+        lengths = [len(path) for path in hard_state["paths"]]
+        assert len(driver.find_elements(By.CSS_SELECTOR, ".cell")) == 49, "Hard board is not 7x7"
+        if max(lengths) == 10:
+            assert sorted(lengths) == [6, 7, 8, 9, 10]
+            saw_mosaic = True
+            break
+        driver.find_element(By.ID, "new-game").click()
+    assert saw_mosaic, "Hard mode did not produce a mosaic layout in 50 attempts"
     print(f"PASS mouse, touch, and direction validation; solved {word} via {path}")
 finally:
     driver.quit()
